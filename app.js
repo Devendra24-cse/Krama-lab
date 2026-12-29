@@ -1,7 +1,7 @@
 
 
 const $=s=>document.querySelector(s),app=$('#app'),modal=$('#modal'),file=$('#file'),grades='SABCF'.split(''),colors=['#ff8889','#ffbd80','#ffed88','#83eaa2','#9495ff'];
-const icons={image:'M3 3h18v18H3zM3 17l5-5 4 4 3-3 6 6M16 8a2 2 0 1 0-4 0 2 2 0 1 0 4 0',add:'M12 5v14M5 12h14',folder:'M3 19V5h7l2 3h9v11zM3 11h18',history:'M3 12a9 9 0 1 0 3-7L3 8m0-6v6h6m3-1v6l3 2',save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',share:'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',full:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',settings:'M9 4l1-2h4l1 2 2 1 3 .1 2 4-2 2v2l2 2-2 4-3-.1-2 1-1 2h-4l-1-2-2-1-3 .1-2-4 2-2v-2L2 9l2-4 3 .1z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',film:'M3 3h18v18H3zM7 3v18M17 3v18M3 12h18M3 7h4m10 0h4M3 17h4m10 0h4',bin:'M5 7l1 14h12l1-14M10 10v7m4-7v7',close:'M6 6l12 12M6 18 18 6'};
+const icons={image:'M3 3h18v18H3zM3 17l5-5 4 4 3-3 6 6M16 8a2 2 0 1 0-4 0 2 2 0 1 0 4 0',add:'M12 5v14M5 12h14',folder:'M3 19V5h7l2 3h9v11zM3 11h18',save:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',share:'M8 11l8-5M8 13l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0',full:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',settings:'M9 4l1-2h4l1 2 2 1 3 .1 2 4-2 2v2l2 2-2 4-3-.1-2 1-1 2h-4l-1-2-2-1-3 .1-2-4 2-2v-2L2 9l2-4 3 .1z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',film:'M3 3h18v18H3zM7 3v18M17 3v18M3 12h18M3 7h4m10 0h4M3 17h4m10 0h4',bin:'M5 7l1 14h12l1-14M10 10v7m4-7v7',close:'M6 6l12 12M6 18 18 6'};
 function icon(k){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${icons[k]}"/>${k=='bin'?'<g><path d="M3 6h18M9 6V3h6v3"/></g>':''}</svg>`}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const btn=(id,k,t,c='')=>`<button id="${id}" title="${t}" aria-label="${t}" class="${c}">${icon(k)}${c.includes('square')?'':'<span>'+t+'</span>'}</button>`;
@@ -11,6 +11,7 @@ const imdbNumbers=[111161,68646,468569,71562,50083,108052,167260,110912,120737,6
 const aliases=new Map(starterIds.map((id,i)=>[imdbNumbers[i],id]))
 const offset=10000000000, queries=new Map()
 function posterURL(id){return 'https://images.metahub.space/poster/small/tt'+String(id-offset).padStart(7,'0')+'/img'}
+icons.shuffle='M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3'
 icons.about='M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6M12 7.4v.2'
 const settings=btn('settings','about','About','plain'),header='<header>'+brand+'<div class="push"></div>'+settings+'</header>';
 let lists=[],current,results=[],timer,delay,request,drag,cache=new Map();
@@ -107,10 +108,28 @@ function home(){cancelLoad();closeSort();document.body?.classList.remove("songs"
 request?.abort();clearTimeout(delay);current=null;hidePeek()
 app.innerHTML=header+`<section class="home"><div class="fan">${featured().map((id,i)=>`<img loading="lazy" alt="" style="--n:${i-3};--a:${Math.abs(i-3)}" src="${id}">`).join('')}</div>
 <h1>Rank your <span>favorites.</span></h1><p>Build, save, and share your tier lists.</p>
-<div class="actions">${btn('create','add','Create tier list','primary')}${btn('open','folder','Open File')}</div></section>
-<details class="recent"><summary>${icon('history')} Recent lists</summary><div class="history">${lists.length?lists.map((l,i)=>`<div class="list flex"><button class="plain" data-list="${i}">${symbolFor(l.category)}<span class="clip">${esc(l.name)}</span><small class="push">${Object.keys(l.movies).length-(l.tiers.review?.length||l.tiers.D?.length||0)} ranked</small></button>${btn('remove'+i,'bin','Delete list','plain square')}</div>`).join(''):'<div class="empty flex">'+icon('folder')+' Your saved lists will appear here.</div>'}</div></details>`
-bind();$('#create').onclick=setup;$('#open').onclick=()=>file.click()
-lists.forEach((l,i)=>{$('[data-list="'+i+'"]').onclick=()=>enter(l.category,()=>board(l));$('#remove'+i).onclick=()=>popup('Delete list?', '<p>'+esc(l.name)+' will be removed from this browser.</p>','Delete',()=>{lists.splice(i,1);persist();modal.close();home();$(".recent").open=true})})
+<div class="actions">${btn('create','add','Start','primary')}${btn('open','folder','Open File')}</div></section>`
+bind();$('#create').onclick=chooseMode;$('#open').onclick=()=>file.click()
+}
+
+function recentLists(){
+ cancelLoad()
+ popup('Recent lists',`<div class="history">${lists.length?lists.map((l,i)=>`<div class="list flex"><button class="plain" data-list="${i}">${symbolFor(l.category)}<span class="clip">${esc(l.name)}</span><small class="push">${Object.keys(l.movies).length-(l.tiers.review?.length||l.tiers.D?.length||0)} ranked</small></button>${btn('remove'+i,'bin','Delete list','plain square')}</div>`).join(''):'<div class="empty flex">'+icon('folder')+' Your saved lists will appear here.</div>'}</div>`)
+ lists.forEach((l,i)=>{
+  $('[data-list="'+i+'"]').onclick=()=>{
+   modal.close()
+   enter(l.category,()=>board(l))
+  }
+  $('#remove'+i).onclick=()=>{
+   popup('Delete list?', '<p>'+esc(l.name)+' will be removed from this browser.</p>','Delete',()=>{
+    lists.splice(i,1)
+    persist()
+    recentLists()
+   })
+   $('#cancel').textContent='Cancel'
+   $('#cancel').onclick=recentLists
+  }
+ })
 }
 const labels={movies:'Movies',tv:'TV Shows',anime:'Anime',games:'Games',songs:'Songs'}
 const groups=Object.create(null),payloads={},loading=new Map()
@@ -275,11 +294,30 @@ icons.anime='M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM19 1Q19.5 5 23 6
 icons.games='M7 6h10c3 0 4 4 5 11 0 3-2 4-4 2l-3-3H9l-3 3c-2 2-4 1-4-2C3 10 4 6 7 6ZM5 11h5M7.5 8.5v5M15 12h.3M18 10h.3'
 icons.songs='M9 17V5l12-3v13M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0'
 const symbolFor=k=>icon(['tv','anime','games','songs'].includes(k)?k:'film')
+let picking=false
+function chooseMode(){
+ cancelLoad()
+ app.innerHTML=header+`<section class="catalog moviePicker modes">
+  <div class="flex"><h1>Choose a mode</h1><button id="back" class="plain push">Cancel</button></div>
+  <div class="collections">
+   <button class="collection" id="tierMode"><span class="modeTiers" aria-hidden="true">${grades.map((g,i)=>`<i style="--c:${colors[i]}">${g}</i>`).join('')}</span><strong>Tier List</strong><small>Rank your favorites</small></button>
+   <button class="collection" id="pickMode"><span class="modePair" aria-hidden="true">VS</span><strong>Pick Me</strong><small>Pick one of two favorites</small></button>
+  </div></section>`
+ bind();$('#back').onclick=home
+ $('#tierMode').onclick=()=>{picking=false;setup()}
+ $('#pickMode').onclick=()=>{picking=true;setup()}
+}
 function setup(){cancelLoad();
  request?.abort();clearTimeout(delay);current=null;hidePeek()
- app.innerHTML=header+`<section class="catalog pick"><div class="flex"><h1>Choose a category</h1><button id="back" class="plain push">Cancel</button></div>
+ app.innerHTML=header+`<section class="catalog pick"><div class="flex"><h1>Choose a category</h1>
+ <button id="recentLists" class="plain square push" aria-label="Recent lists" title="Recent lists" aria-haspopup="dialog">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+   <path d="M39 46A84 84 0 1 1 19 114M103 50V100L130 115" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+   <path fill="currentColor" d="M15 23Q17 16 23 21L62 60Q68 67 59 68L11 78Q4 80 5 72Z"/>
+  </svg>
+ </button><button id="back" class="plain">Cancel</button></div>
  <div class="types">${Object.keys(labels).map(k=>`<button class="type" id="${k}">${strip(categoryCovers[k])}<span class="categoryName">${symbolFor(k)}${labels[k]}</span></button>`).join('')}</div></section>`
- bind();$('#back').onclick=home;for(const k of Object.keys(labels))$('#'+k).onclick=()=>{enter(k,()=>{section=k;libraryTab=0;picker()})};window.scrollTo(0,0)
+  bind();$('#recentLists').onclick=recentLists;$('#back').onclick=chooseMode;for(const k of Object.keys(labels))$('#'+k).onclick=()=>{enter(k,()=>{section=k;libraryTab=0;picker()})};window.scrollTo(0,0)
 }
 function strip(ids){return '<span class="covers">'+ids.map(id=>'<img loading="lazy" alt="" src="'+(typeof id==='string'?id:cache.get(id).img)+'">').join('')+'</span>'}
 const supported=k=>['movies','tv','songs'].includes(k)
@@ -335,6 +373,11 @@ function showPanel(title,html,action,fn){
 }
 function launch(title,scope){
  modal.close()
+ if(picking){
+  const ids=scopeIds(scope,section)
+  if(scope.genres)return playGenre(title,ids)
+  return playPicks(title,ids,scope.items)
+ }
  board({name:title,category:section,collection:'',scope,tiers:{S:[],A:[],B:[],C:[],F:[],review:[]},movies:{}})
 }
 const genreSymbols={"Comedy": "☺", "Horror": "☠", "Documentary": "◉", "Drama": "◐", "Action": "ϟ", "Adventure": "✧", "Animation": "✎", "Crime": "⊙", "Family": "⌂", "Fantasy": "✦", "History": "☷", "Music": "♫", "Mystery": "?", "Romance": "♡", "Science Fiction": "⚛", "Science-Fiction": "⚛", "Thriller": "⚠", "War": "⚔", "Western": "★", "TV Movie": "▣", "Children": "☆", "Food": "♨", "Travel": "✈", "Nature": "♧", "Sports": "◍", "Medical": "✚", "Supernatural": "☾", "Legal": "⚖", "DIY": "⚒", "Espionage": "♟", "Bollywood": "✯", "Pop": "♪", "Hip-Hop & Rap": "♬", "Rock": "♯", "Punjabi & Indian Pop": "♩", "R&B & Soul": "♭", "Dance & Electronic": "∿", "Alternative": "♮"}
@@ -439,7 +482,7 @@ function personPanel(){
      const p=list[i];photo(i,p.pic)
      b.onclick=async()=>{
       if(local){launch(p.name,{person:p.name,role});return}
-      if(p.pre){modal.close();board({category:'songs',collection:p.name,name:p.name,tiers:{S:[],A:[],B:[],C:[],F:[],review:[]},movies:{}});return}
+      if(p.pre){modal.close();if(picking)return start(p.name);board({category:'songs',collection:p.name,name:p.name,tiers:{S:[],A:[],B:[],C:[],F:[],review:[]},movies:{}});return}
       buttons.forEach(x=>x.disabled=true);note.textContent='Finding titles…'
       try{
        const items={}
@@ -582,10 +625,10 @@ function picker(){
  request?.abort();clearTimeout(delay)
  const enhanced=supported(section),music=section==='songs',first=music?libraryTab*8:0
  app.innerHTML=header+`<section class="catalog moviePicker">
- <div class="flex"><h1 class="categoryName">${symbolFor(section)}${labels[section]}</h1><button class="plain push" id="back">Change category</button></div>
- ${enhanced?`<div class="chooseMode"><button id="blank">${icon('add')}Create your own</button><button id="byPerson">${icon('people')}${music?'Find an artist':'Find a person'}</button><button id="byGenre">${icon('genres')}Browse genres</button></div><h2 class="popular">Popular collections</h2>`:''}
- ${music?`<div class="musicTabs" role="group" aria-label="Browse song collections"><button data-tab="0" aria-pressed="${!libraryTab}">Genres</button><button data-tab="1" aria-pressed="${!!libraryTab}">Artists</button></div>`:enhanced?'':'<p>Create your own list or start with a popular collection.</p>'}
- <div class="collections">${enhanced?'':`<button class="collection newList" id="blank">${icon('add')}<strong>Create your own</strong></button>`}
+ <div class="flex"><h1 class="categoryName">${symbolFor(section)}${picking?'Pick Me · ':''}${labels[section]}</h1><button class="plain push" id="back">Change category</button></div>
+ ${enhanced?`<div class="chooseMode"><button id="blank">${icon(picking?'shuffle':'add')}${picking?'Surprise Me':'Create your own'}</button><button id="byPerson">${icon('people')}${music?'Find an artist':'Find a person'}</button><button id="byGenre">${icon('genres')}Browse genres</button></div><h2 class="popular">Popular collections</h2>`:''}
+ ${music?`<div class="musicTabs" role="group" aria-label="Browse song collections"><button data-tab="0" aria-pressed="${!libraryTab}">Genres</button><button data-tab="1" aria-pressed="${!!libraryTab}">Artists</button></div>`:enhanced?'':picking?'<p>Try a surprise matchup or choose a collection.</p>':'<p>Create your own list or start with a popular collection.</p>'}
+ <div class="collections">${enhanced?'':`<button class="collection newList" id="blank">${icon(picking?'shuffle':'add')}<strong>${picking?'Surprise Me':'Create your own'}</strong></button>`}
  ${groups[section].slice(first,first+8).map(([name,ids,covers],i)=>`<button class="collection" data-set="${first+i}">${strip(covers)}<span class="info"><strong>${esc(name)}</strong><small>${section==='tv'||music&&!libraryTab?'':ids.length+' '}${section==='tv'||music&&!libraryTab?'':section==='movies'?'films':section==='games'?'games':section==='songs'?'songs':'shows'}</small></span></button>`).join('')}</div></section>`
  for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{libraryTab=+b.dataset.tab;picker();$('[data-tab="'+libraryTab+'"]').focus({preventScroll:true})}
  if(enhanced){$('#byPerson').onclick=personPanel;$('#byGenre').onclick=genrePanel;if(!music)bank(section).catch(()=>{})}
@@ -594,8 +637,17 @@ function picker(){
  window.scrollTo(0,0)
 }
 function start(collection){
+ if(picking){
+  if(!collection)return surprisePicks()
+  if(section!=='tv'){
+   const group=groups[section].find(g=>g[0]===collection)
+   const genre=section==='anime'||section==='games'||(section==='songs'&&groups.songs.indexOf(group)<8)
+   return genre?playGenre(collection,group[1]):playPicks(collection,group[1])
+  }
+ }
  if(section==='tv'&&collection){
   const genres=[collection==='Sci-Fi'?'Science-Fiction':collection]
+  if(picking)return genrePicks(collection,genres)
   board({name:collection,collection:'',scope:{genres,any:false},category:section,tiers:{S:[],A:[],B:[],C:[],F:[],review:[]},movies:{}},true)
   namePrompt(true);return
  }
