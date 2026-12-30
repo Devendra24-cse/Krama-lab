@@ -2089,11 +2089,70 @@ small { font-size: max(var(--size-12), .83333em); }
   button, [role="button"], .button { min-height: 40px; }
 }
 @media (max-width: 650px) {
-  .types { gap: var(--space-7); }
-  .types .covers { aspect-ratio: 2 / 3; }
-  .types .type:nth-last-child(2):nth-child(3n+1) { grid-column: 2 / span 2; }
-  .types .covers img { width: 100%; object-fit: contain; scale: 1; }
-  .types .covers img ~ img { display: none; }
+  .types, .chooseMode, .moviePicker:not(.modes) .collections {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    gap: 0;
+  }
+  .types { gap: 10px; margin-top: 18px; }
+  .types .type {
+    grid-column: auto;
+    display: flex;
+    position: relative;
+    height: clamp(115px, 32.5vw, 160px);
+    justify-content: flex-start;
+    border: 0;
+  }
+  .types .covers {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 64%;
+    aspect-ratio: auto;
+    mask-image: linear-gradient(to right, transparent, black 35%);
+  }
+  .types .covers img { object-position: center 32%; }
+  .types .type > span.categoryName {
+    position: relative;
+    padding: 0 14px;
+    font-size: 18px;
+    gap: 9px;
+  }
+  .chooseMode { margin: 16px 0 26px; }
+  .moviePicker .chooseMode button, .moviePicker:not(.modes) .collection {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 14px;
+    height: auto;
+    padding: 10px 6px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #292929;
+  }
+  .chooseMode button, .moviePicker .collection.newList {
+    min-height: 52px;
+    font-size: 16px;
+  }
+  .chooseMode svg, .newList svg { width: 22px; height: 22px; }
+  .moviePicker .collection[data-set] { min-height: 120px; }
+  .moviePicker .collection[data-set] .covers { flex: none; width: 62.5px; height: 93.75px; }
+  .moviePicker:has(.musicTabs) .collection[data-set] { min-height: 103.75px; }
+  .moviePicker:has(.musicTabs) .collection[data-set] .covers { width: 77.5px; height: 77.5px; }
+  .moviePicker .collection .info { min-width: 0; gap: 4px; padding: 0; }
+  .moviePicker:not(.modes) .collection strong { padding: 0; font-size: 16px; overflow-wrap: anywhere; }
+  .moviePicker .info small { font-size: 13px; padding: 0; }
+  .moviePicker .info small:empty { display: none; }
+  .chooseMode button::after, .moviePicker:not(.modes) .collection::after {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin: 0 6px 0 auto;
+    border: solid #999;
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(45deg);
+  }
 }
 button, dialog, input, select, textarea, .poster, .covers, .collection, .row { border-radius: var(--corner); }
 @media (min-width: 651px) {
@@ -2198,4 +2257,104 @@ dialog { max-height: 90dvh; overflow-y: auto; }
   .albums .duel .pickArt { width: min(72cqw,64cqh); }
   .contender:first-child .pickCard { padding-bottom: 32px; }
   .contender:nth-child(2) .pickCard { padding-top: 32px; }
+}
+
+#runtimeMode svg { width: 74px; height: 74px; margin-bottom: 10px; }
+.runtime {
+  width: min(680px, 92vw);
+  margin: 2vh auto 32px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.runtime button { min-height: 42px; }
+#app:has(.runtimeArt) {
+  display: grid;
+  height: 100dvh;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.runtime:has(.runtimeArt) {
+  display: flex;
+  flex-direction: column;
+  margin-block: min(2dvh, 14px);
+}
+.runtime:has(.runtimeArt) > :not(.runtimeArt) { flex: none; }
+.runtimeArt {
+  min-height: 0;
+  position: relative;
+  height: clamp(200px, 43dvh, 460px);
+  aspect-ratio: 2 / 3;
+  margin: 10px auto 16px;
+  display: grid;
+  place-items: center;
+  background: #202020;
+}
+.runtimeArt.album { aspect-ratio: 1; height: min(42dvh, 74vw, 390px); }
+.runtimeArt img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.runtime h1 { margin: 0 0 6px; font-size: clamp(20px, 3vw, 26px); overflow-wrap: anywhere; }
+.runtime h1 .runtimeDate { font-size: .75em; font-weight: 400; white-space: nowrap; }
+.runtimeDate, #runtimeControls { color: #bbb; font-size: 14px; }
+#runtimeControls { margin-top: 20px; }
+#runtimeControls output, .runtimeResult strong {
+  display: block;
+  color: white;
+  font-size: 24px;
+  font-weight: 700;
+  margin-top: 4px;
+}
+#duration { width: 100%; height: 40px; padding: 0; margin: 0; accent-color: #83eaa2; cursor: pointer; }
+#runtimeControls button { display: flex; margin: 12px 0 0 auto; min-width: 120px; }
+.runtimeResult { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.runtimeResult div:first-child { border-right: 1px solid #444; }
+.runtimeResult b { grid-column: span 2; color: #83eaa2; font-size: 21px; }
+.runtimeBars {
+  display: grid;
+  gap: 10px;
+  padding: 22px 6%;
+  margin-bottom: 16px;
+}
+.runtimeBars div { height: 6px; transform-origin: left; border-radius: 3px; }
+.runtimeActual { background: white; }
+@keyframes runtimeReveal {
+  from { visibility: hidden; opacity: 0; transform: translateY(6px); }
+  to { visibility: visible; opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .runtimeResult div, #nextTime { animation: runtimeReveal .6s 1.05s both; }
+  .runtimeResult b { animation: runtimeReveal .45s 1.45s both; }
+}
+@media (max-height: 850px) {
+  .runtimeArt { height: clamp(180px, 39dvh, 330px); }
+  #runtimeControls { margin-top: 10px; }
+  .runtimeBars { padding-block: 14px; margin-bottom: 12px; }
+}
+.runtimeFinal { margin-top: 24dvh; }
+@media (max-height: 520px) and (min-width: 540px) {
+  #app:has(.runtimeArt) header { height: 46px; }
+  .runtime:has(.runtimeArt) {
+    display: grid;
+    grid-template-columns: 32% minmax(0, 1fr);
+    column-gap: 14px;
+    align-content: center;
+    margin-block: 4px;
+  }
+  .runtime > .flex { grid-column: 1 / -1; }
+  .runtime .runtimeArt {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+    align-self: center;
+    height: min(60dvh, 42vw);
+    margin: 0 auto;
+  }
+  .runtime .runtimeArt.album { height: min(54dvh, 29vw, 215px); }
+  .runtime h1 { font-size: 18px; margin: 0; }
+  #runtimeControls { margin-top: 4px; }
+  .runtimeBars { padding-block: 6px; margin-bottom: 4px; }
+  .runtimeResult { gap: 6px; }
+  .runtimeResult strong, #runtimeControls output { font-size: 19px; }
+  #runtimeControls button { margin-top: 4px; }
+}
+.runtimeFinal strong { display: block; font-size: clamp(52px, 10vw, 82px); color: #83eaa2; margin-bottom: 24px; }
+@media (max-width: 700px) {
+  .modes #runtimeMode { grid-column: 1 / -1; }
+  .runtimeDate { font-size: 13px; }
 }

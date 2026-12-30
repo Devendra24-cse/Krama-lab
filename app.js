@@ -294,20 +294,24 @@ icons.anime='M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM19 1Q19.5 5 23 6
 icons.games='M7 6h10c3 0 4 4 5 11 0 3-2 4-4 2l-3-3H9l-3 3c-2 2-4 1-4-2C3 10 4 6 7 6ZM5 11h5M7.5 8.5v5M15 12h.3M18 10h.3'
 icons.songs='M9 17V5l12-3v13M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0'
 const symbolFor=k=>icon(['tv','anime','games','songs'].includes(k)?k:'film')
-let picking=false
+let picking=false,timing=false
 function chooseMode(){
+ timing=false
  cancelLoad()
  app.innerHTML=header+`<section class="catalog moviePicker modes">
   <div class="flex"><h1>Choose a mode</h1><button id="back" class="plain push">Cancel</button></div>
   <div class="collections">
    <button class="collection" id="tierMode"><span class="modeTiers" aria-hidden="true">${grades.map((g,i)=>`<i style="--c:${colors[i]}">${g}</i>`).join('')}</span><strong>Tier List</strong><small>Rank your favorites</small></button>
    <button class="collection" id="pickMode"><span class="modePair" aria-hidden="true">VS</span><strong>Pick Me</strong><small>Pick one of two favorites</small></button>
+   <button class="collection" id="runtimeMode"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="none" stroke="#83eaa2" stroke-width="5"/><path d="M40 17V40L56 50" fill="none" stroke="currentColor" stroke-width="5"/></svg><strong>Runtime</strong><small>Guess the length in five rounds</small></button>
   </div></section>`
  bind();$('#back').onclick=home
+ $('#runtimeMode').onclick=()=>{picking=false;timing=true;setup()}
  $('#tierMode').onclick=()=>{picking=false;setup()}
  $('#pickMode').onclick=()=>{picking=true;setup()}
 }
 function setup(){cancelLoad();
+ const categories=timing?['movies','songs']:Object.keys(labels)
  request?.abort();clearTimeout(delay);current=null;hidePeek()
  app.innerHTML=header+`<section class="catalog pick"><div class="flex"><h1>Choose a category</h1>
  <button id="recentLists" class="plain square push" aria-label="Recent lists" title="Recent lists" aria-haspopup="dialog">
@@ -316,8 +320,8 @@ function setup(){cancelLoad();
    <path fill="currentColor" d="M15 23Q17 16 23 21L62 60Q68 67 59 68L11 78Q4 80 5 72Z"/>
   </svg>
  </button><button id="back" class="plain">Cancel</button></div>
- <div class="types">${Object.keys(labels).map(k=>`<button class="type" id="${k}">${strip(categoryCovers[k])}<span class="categoryName">${symbolFor(k)}${labels[k]}</span></button>`).join('')}</div></section>`
-  bind();$('#recentLists').onclick=recentLists;$('#back').onclick=chooseMode;for(const k of Object.keys(labels))$('#'+k).onclick=()=>{enter(k,()=>{section=k;libraryTab=0;picker()})};window.scrollTo(0,0)
+ <div class="types">${categories.map(k=>`<button class="type" id="${k}">${strip(categoryCovers[k])}<span class="categoryName">${symbolFor(k)}${labels[k]}</span></button>`).join('')}</div></section>`
+  bind();$('#recentLists').onclick=recentLists;$('#back').onclick=chooseMode;for(const k of categories)$('#'+k).onclick=()=>{enter(k,()=>{section=k;libraryTab=0;picker()})};window.scrollTo(0,0)
 }
 function strip(ids){return '<span class="covers">'+ids.map(id=>'<img loading="lazy" alt="" src="'+(typeof id==='string'?id:cache.get(id).img)+'">').join('')+'</span>'}
 const supported=k=>['movies','tv','songs'].includes(k)
@@ -373,8 +377,9 @@ function showPanel(title,html,action,fn){
 }
 function launch(title,scope){
  modal.close()
- if(picking){
+ if(picking||timing){
   const ids=scopeIds(scope,section)
+  if(timing)return playRuntime(ids)
   if(scope.genres)return playGenre(title,ids)
   return playPicks(title,ids,scope.items)
  }
@@ -482,7 +487,7 @@ function personPanel(){
      const p=list[i];photo(i,p.pic)
      b.onclick=async()=>{
       if(local){launch(p.name,{person:p.name,role});return}
-      if(p.pre){modal.close();if(picking)return start(p.name);board({category:'songs',collection:p.name,name:p.name,tiers:{S:[],A:[],B:[],C:[],F:[],review:[]},movies:{}});return}
+      if(p.pre){modal.close();if(picking||timing)return start(p.name);board({category:'songs',collection:p.name,name:p.name,tiers:{S:[],A:[],B:[],C:[],F:[],review:[]},movies:{}});return}
       buttons.forEach(x=>x.disabled=true);note.textContent='Finding titles…'
       try{
        const items={}
@@ -491,7 +496,11 @@ function personPanel(){
         const data=await appleLookup('https://itunes.apple.com/lookup?id='+Number(p.aid)+'&country=in&entity=song&limit=200',ctrl.signal).finally(()=>clearTimeout(tm))
         for(const m of data.results){
          if(!m.artistName||!fold(m.artistName).includes(fold(p.name)))continue
-         const id=songEntry(m);if(id)items[id]=record(cache.get(id))
+         const id=songEntry(m)
+         if(id){
+          items[id]=record(cache.get(id))
+          if(timing&&m.trackTimeMillis>0)runtimeSeconds.set(id,Math.round(m.trackTimeMillis/1000))
+         }
         }
        }else{
         const pair=await Promise.allSettled(['cast','crew'].map(async k=>{
@@ -625,8 +634,8 @@ function picker(){
  request?.abort();clearTimeout(delay)
  const enhanced=supported(section),music=section==='songs',first=music?libraryTab*8:0
  app.innerHTML=header+`<section class="catalog moviePicker">
- <div class="flex"><h1 class="categoryName">${symbolFor(section)}${picking?'Pick Me · ':''}${labels[section]}</h1><button class="plain push" id="back">Change category</button></div>
- ${enhanced?`<div class="chooseMode"><button id="blank">${icon(picking?'shuffle':'add')}${picking?'Surprise Me':'Create your own'}</button><button id="byPerson">${icon('people')}${music?'Find an artist':'Find a person'}</button><button id="byGenre">${icon('genres')}Browse genres</button></div><h2 class="popular">Popular collections</h2>`:''}
+ <div class="flex"><h1 class="categoryName">${symbolFor(section)}${timing?'Runtime &middot; ':picking?'Pick Me · ':''}${labels[section]}</h1><button class="plain push" id="back">Change category</button></div>
+ ${enhanced?`<div class="chooseMode"><button id="blank">${icon(picking||timing?'shuffle':'add')}${picking||timing?'Surprise Me':'Create your own'}</button><button id="byPerson">${icon('people')}${music?'Find an artist':'Find a person'}</button><button id="byGenre">${icon('genres')}Browse genres</button></div><h2 class="popular">Popular collections</h2>`:''}
  ${music?`<div class="musicTabs" role="group" aria-label="Browse song collections"><button data-tab="0" aria-pressed="${!libraryTab}">Genres</button><button data-tab="1" aria-pressed="${!!libraryTab}">Artists</button></div>`:enhanced?'':picking?'<p>Try a surprise matchup or choose a collection.</p>':'<p>Create your own list or start with a popular collection.</p>'}
  <div class="collections">${enhanced?'':`<button class="collection newList" id="blank">${icon(picking?'shuffle':'add')}<strong>${picking?'Surprise Me':'Create your own'}</strong></button>`}
  ${groups[section].slice(first,first+8).map(([name,ids,covers],i)=>`<button class="collection" data-set="${first+i}">${strip(covers)}<span class="info"><strong>${esc(name)}</strong><small>${section==='tv'||music&&!libraryTab?'':ids.length+' '}${section==='tv'||music&&!libraryTab?'':section==='movies'?'films':section==='games'?'games':section==='songs'?'songs':'shows'}</small></span></button>`).join('')}</div></section>`
@@ -637,6 +646,7 @@ function picker(){
  window.scrollTo(0,0)
 }
 function start(collection){
+ if(timing)return playRuntime(collection?groups[section].find(g=>g[0]===collection)[1]:null)
  if(picking){
   if(!collection)return surprisePicks()
   if(section!=='tv'){
